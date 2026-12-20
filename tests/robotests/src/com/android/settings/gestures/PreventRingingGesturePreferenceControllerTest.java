@@ -60,6 +60,7 @@ public class PreventRingingGesturePreferenceControllerTest {
         mController.mPreferenceCategory = new PreferenceCategory(mContext);
         mController.mVibratePref = new SelectorWithWidgetPreference(mContext);
         mController.mMutePref = new SelectorWithWidgetPreference(mContext);
+        mController.mCyclePref = new SelectorWithWidgetPreference(mContext);
     }
 
     @Test
@@ -98,6 +99,20 @@ public class PreventRingingGesturePreferenceControllerTest {
         assertThat(mController.mMutePref.isEnabled()).isTrue();
         assertThat(mController.mVibratePref.isChecked()).isTrue();
         assertThat(mController.mMutePref.isChecked()).isFalse();
+        assertThat(mController.mCyclePref.isChecked()).isFalse();
+    }
+
+    @Test
+    public void testUpdateState_cycle() {
+        Settings.Secure.putInt(mContext.getContentResolver(), Settings.Secure.VOLUME_HUSH_GESTURE,
+                Settings.Secure.VOLUME_HUSH_CYCLE);
+        mController.updateState(mPreference);
+        assertThat(mController.mVibratePref.isEnabled()).isTrue();
+        assertThat(mController.mMutePref.isEnabled()).isTrue();
+        assertThat(mController.mCyclePref.isEnabled()).isTrue();
+        assertThat(mController.mVibratePref.isChecked()).isFalse();
+        assertThat(mController.mMutePref.isChecked()).isFalse();
+        assertThat(mController.mCyclePref.isChecked()).isTrue();
     }
 
     @Test
@@ -144,6 +159,20 @@ public class PreventRingingGesturePreferenceControllerTest {
         mController.onRadioButtonClicked(rbPref);
 
         assertThat(Settings.Secure.VOLUME_HUSH_VIBRATE).isEqualTo(
+                Settings.Secure.getInt(mContext.getContentResolver(),
+                        Settings.Secure.VOLUME_HUSH_GESTURE, Settings.Secure.VOLUME_HUSH_OFF));
+    }
+
+    @Test
+    public void testRadioButtonClicked_cycle() {
+        SelectorWithWidgetPreference rbPref = new SelectorWithWidgetPreference(mContext);
+        rbPref.setKey(PreventRingingGesturePreferenceController.KEY_CYCLE);
+
+        Settings.Secure.putInt(mContext.getContentResolver(), Settings.Secure.VOLUME_HUSH_GESTURE,
+                Settings.Secure.VOLUME_HUSH_OFF);
+        mController.onRadioButtonClicked(rbPref);
+
+        assertThat(Settings.Secure.VOLUME_HUSH_CYCLE).isEqualTo(
                 Settings.Secure.getInt(mContext.getContentResolver(),
                         Settings.Secure.VOLUME_HUSH_GESTURE, Settings.Secure.VOLUME_HUSH_OFF));
     }
